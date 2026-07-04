@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Programs</title>
+</head>
+<body>
+
+<h2>My Programs</h2>
+
+<textarea id="p1" style="display:none;">
+#include <stdio.h>
+#include <ctype.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define MAX 100
+
+char stack[MAX];
+int top = -1;
+
+void push(char ch)
+{
+    if (top == MAX - 1)
+    {
+        printf("Stack Overflow\n");
+    }
+    else
+    {
+        stack[++top] = ch;
+    }
+}
+
+char pop()
+{
+    if (top == -1)
+    {
+        return '\0';
+    }
+
+    return stack[top--];
+}
+
+char peek()
+{
+    if (top == -1)
+        return '\0';
+
+    return stack[top];
+}
+
+int precedence(char op)
+{
+    switch (op)
+    {
+        case '^':
+            return 3;
+
+        case '*':
+        case '/':
+            return 2;
+
+        case '+':
+        case '-':
+            return 1;
+
+        default:
+            return 0;
+    }
+}
+
+int isOperator(char ch)
+{
+    return (ch == '+' ||
+            ch == '-' ||
+            ch == '*' ||
+            ch == '/' ||
+            ch == '^');
+}
+
+void infixToPostfix(char infix[], char postfix[])
+{
+    int i = 0, j = 0;
+    char ch;
+
+    while ((ch = infix[i++]) != '\0')
+    {
+        if (isalnum(ch))
+        {
+            postfix[j++] = ch;
+        }
+        else if (ch == '(')
+        {
+            push(ch);
+        }
+        else if (ch == ')')
+        {
+            while (peek() != '(' && top != -1)
+            {
+                postfix[j++] = pop();
+            }
+
+            pop();
+        }
+        else if (isOperator(ch))
+        {
+            while (isOperator(peek()) &&
+                  ((precedence(peek()) > precedence(ch)) ||
+                  (precedence(peek()) == precedence(ch) && ch != '^')))
+            {
+                postfix[j++] = pop();
+            }
+
+            push(ch);
+        }
+    }
+
+    while (top != -1)
+    {
+        postfix[j++] = pop();
+    }
+
+    postfix[j] = '\0';
+}
+
+int main()
+{
+    char infix[MAX], postfix[MAX];
+
+    printf("Enter an infix expression: ");
+    fgets(infix, MAX, stdin);
+
+    size_t len = strlen(infix);
+
+    if (len > 0 && infix[len - 1] == '\n')
+    {
+        infix[len - 1] = '\0';
+    }
+
+    infixToPostfix(infix, postfix);
+
+    printf("Postfix Expression: %s\n", postfix);
+
+    return 0;
+}
+
+</textarea>
+
+<p>Program 1
+<button onclick="copyCode('p1')">Copy Code</button>
+</p>
+
+<textarea id="p2" style="display:none;">
+#include <stdio.h>
+#include <stdlib.h>
+#include <ctype.h>
+
+#define MAX 100
+
+int stack[MAX];
+int top = -1;
+
+void push(int value)
+{
+    if (top == MAX - 1)
+    {
+        printf("Stack Overflow\n");
+    }
+    else
+    {
+        stack[++top] = value;
+    }
+}
+
+int pop()
+{
+    if (top == -1)
+    {
+        printf("Stack Underflow\n");
+        exit(1);
+    }
+
+    return stack[top--];
+}
+
+int evaluatePostfix(char postfix[])
+{
+    int i = 0;
+    char ch;
+    int val1, val2, result;
+
+    while ((ch = postfix[i++]) != '\0')
+    {
+        if (isdigit(ch))
+        {
+            push(ch - '0');
+        }
+        else if (ch == '+' || ch == '-' || ch == '*' || ch == '/')
+        {
+            val2 = pop();
+            val1 = pop();
+
+            switch (ch)
+            {
+                case '+':
+                    result = val1 + val2;
+                    break;
+
+                case '-':
+                    result = val1 - val2;
+                    break;
+
+                case '*':
+                    result = val1 * val2;
+                    break;
+
+                case '/':
+                    if (val2 == 0)
+                    {
+                        printf("Division by Zero\n");
+                        exit(1);
+                    }
+
+                    result = val1 / val2;
+                    break;
+            }
+
+            push(result);
+        }
+        else
+        {
+            printf("Invalid Character\n");
+            exit(1);
+        }
+    }
+
+    return pop();
+}
+
+int main()
+{
+    char postfix[MAX];
+    int result;
+
+    printf("Enter a postfix expression: ");
+    scanf("%s", postfix);
+
+    result = evaluatePostfix(postfix);
+
+    printf("Evaluated Result: %d\n", result);
+
+    return 0;
+}
+
+</textarea>
+
+<p>Program 2
+<button onclick="copyCode('p2')">Copy Code</button>
+</p>
+
+<textarea id="p3" style="display:none;">
+#include <stdio.h>
+#include <stdlib.h>
+
+#define MAX 100
+
+int queue[MAX];
+int front = -1;
+int rear = -1;
+
+void insert()
+{
+    int item;
+
+    if (rear == MAX - 1)
+    {
+        printf("Queue Overflow\n");
+        return;
+    }
+
+    printf("Enter the element to insert: ");
+    scanf("%d", &item);
+
+    if (front == -1)
+    {
+        front = 0;
+    }
+
+    rear++;
+    queue[rear] = item;
+
+    printf("Inserted %d into the queue.\n", item);
+}
+
+void delete()
+{
+    if (front == -1 || front > rear)
+    {
+        printf("Queue Underflow\n");
+        return;
+    }
+
+    printf("Deleted element: %d\n", queue[front]);
+    front++;
+
+    if (front > rear)
+    {
+        front = rear = -1;
+    }
+}
+
+void display()
+{
+    int i;
+
+    if (front == -1)
+    {
+        printf("Queue is empty.\n");
+        return;
+    }
+
+    printf("Queue contents: ");
+
+    for (i = front; i <= rear; i++)
+    {
+        printf("%d ", queue[i]);
+    }
+
+    printf("\n");
+}
+
+int main()
+{
+    int choice;
+
+    printf("Queue Simulation Using Array\n");
+
+    while (1)
+    {
+        printf("\nMenu\n");
+        printf("1. Insert\n");
+        printf("2. Delete\n");
+        printf("3. Display\n");
+        printf("4. Exit\n");
+        printf("Enter your choice: ");
+        scanf("%d", &choice);
+
+        switch (choice)
+        {
+            case 1:
+                insert();
+                break;
+
+            case 2:
+                delete();
+                break;
+
+            case 3:
+                display();
+                break;
+
+            case 4:
+                printf("Exiting Program.\n");
+                exit(0);
+
+            default:
+                printf("Invalid Choice\n");
+        }
+    }
+
+    return 0;
+}
+</textarea>
+
+<p>Program 3
+<button onclick="copyCode('p3')">Copy Code</button>
+</p>
+
+<textarea id="p4" style="display:none;">
+#include <stdio.h>
+#include <stdlib.h>
+
+struct Node
+{
+    int data;
+    struct Node *next;
+};
+
+struct Node *head = NULL;
+
+void insertEnd(int value)
+{
+    struct Node *newNode = (struct Node *)malloc(sizeof(struct Node));
+
+    newNode->data = value;
+    newNode->next = NULL;
+
+    if (head == NULL)
+    {
+        head = newNode;
+    }
+    else
+    {
+        struct Node *temp = head;
+
+        while (temp->next != NULL)
+        {
+            temp = temp->next;
+        }
+
+        temp->next = newNode;
+    }
+
+    printf("Inserted %d at the end.\n", value);
+}
+
+void display()
+{
+    struct Node *temp;
+
+    if (head == NULL)
+    {
+        printf("List is empty.\n");
+        return;
+    }
+
+    temp = head;
+
+    printf("Linked List: ");
+
+    while (temp != NULL)
+    {
+        printf("%d -> ", temp->data);
+        temp = temp->next;
+    }
+
+    printf("NULL\n");
+}
+
+void deleteBeginning()
+{
+    struct Node *temp;
+
+    if (head == NULL)
+    {
+        printf("List is empty.\n");
+        return;
+    }
+
+    temp = head;
+    head = head->next;
+
+    printf("Deleted element: %d\n", temp->data);
+
+    free(temp);
+}
+
+void deleteEnd()
+{
+    struct Node *temp, *prev;
+
+    if (head == NULL)
+    {
+        printf("List is empty.\n");
+        return;
+    }
+
+    if (head->next == NULL)
+    {
+        printf("Deleted element: %d\n", head->data);
+        free(head);
+        head = NULL;
+        return;
+    }
+
+    temp = head;
+    prev = NULL;
+
+    while (temp->next != NULL)
+    {
+        prev = temp;
+        temp = temp->next;
+    }
+
+    prev->next = NULL;
+
+    printf("Deleted element: %d\n", temp->data);
+
+    free(temp);
+}
+
+void deleteElement(int value)
+{
+    struct Node *temp, *prev;
+
+    if (head == NULL)
+    {
+        printf("List is empty.\n");
+        return;
+    }
+
+    temp = head;
+    prev = NULL;
+
+    if (head->data == value)
+    {
+        head = head->next;
+
+        printf("Deleted element: %d\n", temp->data);
+
+        free(temp);
+        return;
+    }
+
+    while (temp != NULL && temp->data != value)
+    {
+        prev = temp;
+        temp = temp->next;
+    }
+
+    if (temp == NULL)
+    {
+        printf("Element not found.\n");
+        return;
+    }
+
+    prev->next = temp->next;
+
+    printf("Deleted element: %d\n", temp->data);
+
+    free(temp);
+}
+
+int main()
+{
+    int choice, value;
+
+    printf("Singly Linked List Operations\n");
+
+    while (1)
+    {
+        printf("\nMenu\n");
+        printf("1. Insert at End\n");
+        printf("2. Display\n");
+        printf("3. Delete from Beginning\n");
+        printf("4. Delete from End\n");
+        printf("5. Delete Given Element\n");
+        printf("6. Exit\n");
+        printf("Enter your choice: ");
+        scanf("%d", &choice);
+
+        switch (choice)
+        {
+            case 1:
+                printf("Enter value: ");
+                scanf("%d", &value);
+                insertEnd(value);
+                break;
+
+            case 2:
+                display();
+                break;
+
+            case 3:
+                deleteBeginning();
+                break;
+
+            case 4:
+                deleteEnd();
+                break;
+
+            case 5:
+                printf("Enter element to delete: ");
+                scanf("%d", &value);
+                deleteElement(value);
+                break;
+
+            case 6:
+                printf("Exiting Program.\n");
+                exit(0);
+
+            default:
+                printf("Invalid Choice.\n");
+        }
+    }
+
+    return 0;
+}
+</textarea>
+
+<p>Program 4
+<button onclick="copyCode('p4')">Copy Code</button>
+</p>
+
+<textarea id="p5" style="display:none;">
+#include <stdio.h>
+#include <stdbool.h>
+
+bool isSorted(int arr[], int n)
+{
+    int i;
+
+    for (i = 0; i < n - 1; i++)
+    {
+        if (arr[i] > arr[i + 1])
+        {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+int linearSearch(int arr[], int n, int key)
+{
+    int i;
+
+    for (i = 0; i < n; i++)
+    {
+        if (arr[i] == key)
+        {
+            return i;
+        }
+    }
+
+    return -1;
+}
+
+int binarySearch(int arr[], int n, int key)
+{
+    int low = 0;
+    int high = n - 1;
+    int mid;
+
+    while (low <= high)
+    {
+        mid = (low + high) / 2;
+
+        if (arr[mid] == key)
+        {
+            return mid;
+        }
+        else if (arr[mid] < key)
+        {
+            low = mid + 1;
+        }
+        else
+        {
+            high = mid - 1;
+        }
+    }
+
+    return -1;
+}
+
+int main()
+{
+    int arr[100];
+    int n, key, choice, result;
+    int i;
+
+    printf("Enter the number of elements: ");
+    scanf("%d", &n);
+
+    printf("Enter %d elements:\n", n);
+
+    for (i = 0; i < n; i++)
+    {
+        scanf("%d", &arr[i]);
+    }
+
+    printf("Enter the element to search: ");
+    scanf("%d", &key);
+
+    printf("\n1. Linear Search\n");
+    printf("2. Binary Search\n");
+    printf("Enter your choice: ");
+    scanf("%d", &choice);
+
+    switch (choice)
+    {
+        case 1:
+            result = linearSearch(arr, n, key);
+            break;
+
+        case 2:
+            if (!isSorted(arr, n))
+            {
+                printf("\nArray is not sorted.\n");
+                printf("Switching to Linear Search...\n");
+                result = linearSearch(arr, n, key);
+            }
+            else
+            {
+                result = binarySearch(arr, n, key);
+            }
+            break;
+
+        default:
+            printf("Invalid Choice.\n");
+            return 1;
+    }
+
+    if (result != -1)
+    {
+        printf("Element found at index %d\n", result);
+    }
+    else
+    {
+        printf("Element not found.\n");
+    }
+
+    return 0;
+}
+</textarea>
+
+<p>Program 5
+<button onclick="copyCode('p5')">Copy Code</button>
+</p>
+
+<textarea id="p6" style="display:none;">
+#include <stdio.h>
+
+void bubbleSortAscending(int arr[], int n)
+{
+    int i, j, temp;
+
+    for (i = 0; i < n - 1; i++)
+    {
+        for (j = 0; j < n - i - 1; j++)
+        {
+            if (arr[j] > arr[j + 1])
+            {
+                temp = arr[j];
+                arr[j] = arr[j + 1];
+                arr[j + 1] = temp;
+            }
+        }
+    }
+}
+
+void selectionSortDescending(int arr[], int n)
+{
+    int i, j, maxIndex, temp;
+
+    for (i = 0; i < n - 1; i++)
+    {
+        maxIndex = i;
+
+        for (j = i + 1; j < n; j++)
+        {
+            if (arr[j] > arr[maxIndex])
+            {
+                maxIndex = j;
+            }
+        }
+
+        temp = arr[i];
+        arr[i] = arr[maxIndex];
+        arr[maxIndex] = temp;
+    }
+}
+
+void displayArray(int arr[], int n)
+{
+    int i;
+
+    printf("Sorted Array: ");
+
+    for (i = 0; i < n; i++)
+    {
+        printf("%d ", arr[i]);
+    }
+
+    printf("\n");
+}
+
+int main()
+{
+    int arr[100];
+    int n, choice;
+    int i;
+
+    printf("Enter the number of elements: ");
+    scanf("%d", &n);
+
+    printf("Enter %d elements:\n", n);
+
+    for (i = 0; i < n; i++)
+    {
+        scanf("%d", &arr[i]);
+    }
+
+    printf("\n1. Bubble Sort (Ascending)\n");
+    printf("2. Selection Sort (Descending)\n");
+    printf("Enter your choice: ");
+    scanf("%d", &choice);
+
+    switch (choice)
+    {
+        case 1:
+            bubbleSortAscending(arr, n);
+            displayArray(arr, n);
+            break;
+
+        case 2:
+            selectionSortDescending(arr, n);
+            displayArray(arr, n);
+            break;
+
+        default:
+            printf("Invalid Choice\n");
+    }
+
+    return 0;
+}
+</textarea>
+
+<p>Program 6
+<button onclick="copyCode('p6')">Copy Code</button>
+</p>
+
+<textarea id="p7" style="display:none;">
+#include <stdio.h>
+#include <stdlib.h>
+
+struct Edge
+{
+    int src;
+    int dest;
+    int weight;
+};
+
+struct Subset
+{
+    int parent;
+    int rank;
+};
+
+int compareEdges(const void *a, const void *b)
+{
+    struct Edge *e1 = (struct Edge *)a;
+    struct Edge *e2 = (struct Edge *)b;
+
+    return e1->weight - e2->weight;
+}
+
+int find(struct Subset subsets[], int i)
+{
+    if (subsets[i].parent != i)
+    {
+        subsets[i].parent = find(subsets, subsets[i].parent);
+    }
+
+    return subsets[i].parent;
+}
+
+void unionSets(struct Subset subsets[], int x, int y)
+{
+    int xroot = find(subsets, x);
+    int yroot = find(subsets, y);
+
+    if (subsets[xroot].rank < subsets[yroot].rank)
+    {
+        subsets[xroot].parent = yroot;
+    }
+    else if (subsets[xroot].rank > subsets[yroot].rank)
+    {
+        subsets[yroot].parent = xroot;
+    }
+    else
+    {
+        subsets[yroot].parent = xroot;
+        subsets[xroot].rank++;
+    }
+}
+
+void kruskalMST(struct Edge edges[], int V, int E)
+{
+    struct Edge result[V];
+    int e = 0;
+    int i = 0;
+    int minCost = 0;
+
+    qsort(edges, E, sizeof(edges[0]), compareEdges);
+
+    struct Subset *subsets = (struct Subset *)malloc(V * sizeof(struct Subset));
+
+    int v;
+
+    for (v = 0; v < V; v++)
+    {
+        subsets[v].parent = v;
+        subsets[v].rank = 0;
+    }
+
+    while (e < V - 1 && i < E)
+    {
+        struct Edge next = edges[i++];
+
+        int x = find(subsets, next.src);
+        int y = find(subsets, next.dest);
+
+        if (x != y)
+        {
+            result[e++] = next;
+            unionSets(subsets, x, y);
+        }
+    }
+
+    printf("\nEdges in the Minimum Cost Spanning Tree:\n");
+
+    for (i = 0; i < e; i++)
+    {
+        printf("%d -- %d == %d\n",
+               result[i].src,
+               result[i].dest,
+               result[i].weight);
+
+        minCost += result[i].weight;
+    }
+
+    printf("Minimum Cost of Spanning Tree: %d\n", minCost);
+
+    free(subsets);
+}
+
+int main()
+{
+    int V, E;
+    int i;
+
+    printf("Enter number of vertices and edges: ");
+    scanf("%d %d", &V, &E);
+
+    struct Edge *edges = (struct Edge *)malloc(E * sizeof(struct Edge));
+
+    printf("Enter %d edges (src dest weight):\n", E);
+
+    for (i = 0; i < E; i++)
+    {
+        scanf("%d %d %d",
+              &edges[i].src,
+              &edges[i].dest,
+              &edges[i].weight);
+    }
+
+    kruskalMST(edges, V, E);
+
+    free(edges);
+
+    return 0;
+}
+</textarea>
+
+<p>Program 7
+<button onclick="copyCode('p7')">Copy Code</button>
+</p>
+
+<textarea id="p8" style="display:none;">
+#include <stdio.h>
+#include <limits.h>
+#include <stdbool.h>
+
+#define MAX 100
+#define INF 99999
+
+int minDistance(int dist[], bool visited[], int V)
+{
+    int min = INF;
+    int min_index = -1;
+    int v;
+
+    for (v = 0; v < V; v++)
+    {
+        if (!visited[v] && dist[v] <= min)
+        {
+            min = dist[v];
+            min_index = v;
+        }
+    }
+
+    return min_index;
+}
+
+void printSolution(int dist[], int V, int src)
+{
+    int i;
+
+    printf("\nShortest distances from vertex %d:\n", src);
+
+    for (i = 0; i < V; i++)
+    {
+        printf("To %d -> Distance = %d\n", i, dist[i]);
+    }
+}
+
+void dijkstra(int graph[MAX][MAX], int V, int src)
+{
+    int dist[MAX];
+    bool visited[MAX];
+    int i, count, v, u;
+
+    for (i = 0; i < V; i++)
+    {
+        dist[i] = INF;
+        visited[i] = false;
+    }
+
+    dist[src] = 0;
+
+    for (count = 0; count < V - 1; count++)
+    {
+        u = minDistance(dist, visited, V);
+
+        visited[u] = true;
+
+        for (v = 0; v < V; v++)
+        {
+            if (!visited[v] &&
+                graph[u][v] &&
+                dist[u] != INF &&
+                dist[u] + graph[u][v] < dist[v])
+            {
+                dist[v] = dist[u] + graph[u][v];
+            }
+        }
+    }
+
+    printSolution(dist, V, src);
+}
+
+int main()
+{
+    int graph[MAX][MAX];
+    int V, src;
+    int i, j;
+
+    printf("Enter number of vertices: ");
+    scanf("%d", &V);
+
+    printf("Enter the adjacency matrix:\n");
+
+    for (i = 0; i < V; i++)
+    {
+        for (j = 0; j < V; j++)
+        {
+            scanf("%d", &graph[i][j]);
+        }
+    }
+
+    printf("Enter the source vertex (0 to %d): ", V - 1);
+    scanf("%d", &src);
+
+    dijkstra(graph, V, src);
+
+    return 0;
+}
+</textarea>
+
+<p>Program 8
+<button onclick="copyCode('p8')">Copy Code</button>
+</p>
+
+<textarea id="p9" style="display:none;">
+#include <stdio.h>
+#include <stdlib.h>
+
+struct Node
+{
+    int coeff;
+    int exp;
+    struct Node *next;
+};
+
+struct Node *createNode(int c, int e)
+{
+    struct Node *newNode = (struct Node *)malloc(sizeof(struct Node));
+
+    newNode->coeff = c;
+    newNode->exp = e;
+    newNode->next = NULL;
+
+    return newNode;
+}
+
+struct Node *insert(struct Node *head, int c, int e)
+{
+    struct Node *newNode = createNode(c, e);
+
+    if (head == NULL)
+    {
+        head = newNode;
+        head->next = head;
+        return head;
+    }
+
+    struct Node *temp = head;
+    struct Node *prev = NULL;
+
+    if (e > head->exp)
+    {
+        while (temp->next != head)
+        {
+            temp = temp->next;
+        }
+
+        temp->next = newNode;
+        newNode->next = head;
+        head = newNode;
+    }
+    else
+    {
+        temp = head;
+
+        while (temp->next != head && temp->exp >= e)
+        {
+            prev = temp;
+            temp = temp->next;
+        }
+
+        if (temp->exp < e)
+        {
+            prev->next = newNode;
+            newNode->next = temp;
+        }
+        else
+        {
+            newNode->next = temp->next;
+            temp->next = newNode;
+        }
+    }
+
+    return head;
+}
+
+void display(struct Node *head)
+{
+    struct Node *temp;
+
+    if (head == NULL)
+    {
+        return;
+    }
+
+    temp = head;
+
+    do
+    {
+        printf("%dx^%d", temp->coeff, temp->exp);
+
+        temp = temp->next;
+
+        if (temp != head)
+        {
+            printf(" + ");
+        }
+
+    } while (temp != head);
+
+    printf("\n");
+}
+
+struct Node *addPolynomials(struct Node *p1, struct Node *p2)
+{
+    struct Node *result = NULL;
+    struct Node *t1, *t2, *temp;
+
+    if (p1 == NULL)
+        return p2;
+
+    if (p2 == NULL)
+        return p1;
+
+    t1 = p1;
+
+    do
+    {
+        int found = 0;
+
+        temp = p2;
+
+        do
+        {
+            if (t1->exp == temp->exp)
+            {
+                result = insert(result,
+                                t1->coeff + temp->coeff,
+                                t1->exp);
+
+                found = 1;
+                break;
+            }
+
+            temp = temp->next;
+
+        } while (temp != p2);
+
+        if (!found)
+        {
+            result = insert(result,
+                            t1->coeff,
+                            t1->exp);
+        }
+
+        t1 = t1->next;
+
+    } while (t1 != p1);
+
+    t2 = p2;
+
+    do
+    {
+        int found = 0;
+        temp = p1;
+
+        do
+        {
+            if (t2->exp == temp->exp)
+            {
+                found = 1;
+                break;
+            }
+
+            temp = temp->next;
+
+        } while (temp != p1);
+
+        if (!found)
+        {
+            result = insert(result,
+                            t2->coeff,
+                            t2->exp);
+        }
+
+        t2 = t2->next;
+
+    } while (t2 != p2);
+
+    return result;
+}
+
+int main()
+{
+    struct Node *p1 = NULL;
+    struct Node *p2 = NULL;
+    struct Node *result = NULL;
+
+    int n, coeff, exp;
+    int i;
+
+    printf("Enter number of terms in Polynomial 1: ");
+    scanf("%d", &n);
+
+    for (i = 0; i < n; i++)
+    {
+        printf("Enter coefficient and exponent: ");
+        scanf("%d %d", &coeff, &exp);
+
+        p1 = insert(p1, coeff, exp);
+    }
+
+    printf("Enter number of terms in Polynomial 2: ");
+    scanf("%d", &n);
+
+    for (i = 0; i < n; i++)
+    {
+        printf("Enter coefficient and exponent: ");
+        scanf("%d %d", &coeff, &exp);
+
+        p2 = insert(p2, coeff, exp);
+    }
+
+    printf("\nPolynomial 1: ");
+    display(p1);
+
+    printf("Polynomial 2: ");
+    display(p2);
+
+    result = addPolynomials(p1, p2);
+
+    printf("Resultant Polynomial: ");
+    display(result);
+
+    return 0;
+}
+</textarea>
+
+<p>Program 9
+<button onclick="copyCode('p9')">Copy Code</button>
+</p>
+
+<textarea id="p10" style="display:none;">
+#include <stdio.h>
+#include <stdlib.h>
+#include <ctype.h>
+
+#define MAX 100
+
+int stack[MAX];
+int top = -1;
+
+void push(int val)
+{
+    if (top == MAX - 1)
+    {
+        printf("Stack Overflow\n");
+        exit(1);
+    }
+
+    stack[++top] = val;
+}
+
+int pop()
+{
+    if (top == -1)
+    {
+        printf("Stack Underflow\n");
+        exit(1);
+    }
+
+    return stack[top--];
+}
+
+int evaluatePostfix(char exp[])
+{
+    int i = 0;
+    char ch;
+    int op1, op2;
+
+    while ((ch = exp[i++]) != '\0')
+    {
+        if (isdigit(ch))
+        {
+            push(ch - '0');
+        }
+        else if (ch == '+' || ch == '-' || ch == '*' || ch == '/')
+        {
+            op2 = pop();
+            op1 = pop();
+
+            switch (ch)
+            {
+                case '+':
+                    push(op1 + op2);
+                    break;
+
+                case '-':
+                    push(op1 - op2);
+                    break;
+
+                case '*':
+                    push(op1 * op2);
+                    break;
+
+                case '/':
+                    if (op2 == 0)
+                    {
+                        printf("Division by Zero\n");
+                        exit(1);
+                    }
+
+                    push(op1 / op2);
+                    break;
+            }
+        }
+    }
+
+    return pop();
+}
+
+int main()
+{
+    char exp[MAX];
+    int result;
+
+    printf("Enter a valid postfix expression: ");
+    scanf("%s", exp);
+
+    result = evaluatePostfix(exp);
+
+    printf("Result = %d\n", result);
+
+    return 0;
+}
+</textarea>
+
+<p>Program 10
+<button onclick="copyCode('p10')">Copy Code</button>
+</p>
+
+<script>
+function copyCode(id) {
+    navigator.clipboard.writeText(document.getElementById(id).value);
+    alert("Code Copied");
+}
+</script>
+
+</body>
+</html>
